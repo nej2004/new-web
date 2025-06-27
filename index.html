@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nejana Portfolio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Interact.js for draggable windows -->
+    <script src="https://unpkg.com/interactjs/dist/interact.min.js"></script>
+    <!-- Pixelated Font (similar to MS Sans Serif) -->
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'VT323', monospace;
+            background: url('windows-95-landscape.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #000;
+            margin: 0;
+            min-height: 100vh;
+            overflow: auto;
+            padding: 0;
+            cursor: url('https://cur.cursors-4u.net/cursors/cur-2/cur116.cur'), default;
+        }
+
+        .taskbar {
+            background: #c0c0c0;
+            border-top: 2px solid #000;
+            padding: 2px;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            z-index: 1000;
+            font-size: 24px;
+        }
+
+        .start-menu {
+            background: #c0c0c0;
+            border: 2px solid #000;
+            position: absolute;
+            bottom: 40px;
+            /* Increased distance from bottom */
+            left: 5px;
+            display: none;
+            padding: 20px 40px;
+            /* Increased padding for bigger menu */
+            font-size: 32px;
+            /* Larger font size */
+            max-height: 1000px;
+            /* Increased max height */
+            min-width: 100px;
+            /* Increased min width */
+            min-height: 200px;
+            /* Increased min height */
+            overflow-y: auto;
+            box-shadow: 4px 4px 0 #000;
+            z-index: 1100;
+        }
+
+        .start-button {
+            background: #000080;
+            color: #fff;
+            border: 2px solid #000;
+            padding: 2px 5px;
+            font-size: 19px;
+            white-space: nowrap;
+        }
+
+        .start-button:hover .start-menu {
+            display: block;
+        }
+
+        .desktop {
+            padding: 20px;
+            display: grid;
+            grid-template-rows: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 15px;
+            max-width: 1000px;
+            margin: 0 auto;
+            transition: all 0.3s ease;
+        }
+
+        .folder {
+            text-align: center;
+            width: 100px;
+        }
+
+        .folder img {
+            width: 128px;
+            height: 128px;
+            max-width: 100%;
+        }
+
+        .folder p {
+            margin: 2px 0;
+            font-size: 10px;
+            background: #fff;
+            padding: 1px 3px;
+            border: 1px solid #000;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .win-window {
+            background: #c0c0c0;
+            border: 2px solid #000;
+            box-shadow: 2px 2px 0 #000;
+            position: absolute;
+            display: none;
+            min-width: 250px;
+            max-width: 90%;
+            z-index: 100;
+            font-size: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .win-title-bar {
+            background: #000080;
+            color: #fff;
+            padding: 2px 5px;
+            font-size: 12px;
+            border-bottom: 2px solid #000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .win-close-button {
+            background: #ff0000;
+            width: 11px;
+            height: 11px;
+            border: 1px solid #000;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .win-content {
+            padding: 5px;
+            background: #fff;
+            border-top: 1px solid #000;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .project-card {
+            border: 1px solid #000;
+            padding: 3px;
+            margin: 3px 0;
+        }
+
+        input,
+        textarea {
+            border: 2px solid #000;
+            background: #fff;
+            font-family: 'VT323', monospace;
+            padding: 2px;
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 12px;
+        }
+
+        .status-bar {
+            background: #d0d0d0;
+            border-top: 1px solid #000;
+            padding: 2px;
+            font-size: 10px;
+            text-align: right;
+        }
+
+        /* Media Queries for Responsive Design */
+        @media (max-width: 768px) {
+            .taskbar {
+                padding: 1px;
+                font-size: 10px;
+            }
+
+            .start-button {
+                padding: 1px 3px;
+                font-size: 10px;
+            }
+
+            .start-menu {
+                bottom: 20px;
+                left: 3px;
+                font-size: 10px;
+                max-width: 150px;
+            }
+
+            .desktop {
+                grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+                gap: 10px;
+                padding: 10px 0 30px;
+            }
+
+            .folder {
+                width: 60px;
+            }
+
+            .folder img {
+                width: 48px;
+                height: 48px;
+            }
+
+            .folder p {
+                font-size: 8px;
+                padding: 1px 2px;
+            }
+
+            .win-window {
+                min-width: 200px;
+                max-width: 95%;
+                top: 30px !important;
+                left: 5px !important;
+                transform: none !important;
+            }
+
+            .win-content {
+                max-height: 50vh;
+                font-size: 10px;
+            }
+
+
+            .status-bar {
+                font-size: 8px;
+            }
+
+            input,
+            textarea {
+                font-size: 10px;
+                padding: 1px;
+            }
+
+            .mac-button {
+                font-family: inherit;
+                font-size: 12px;
+                padding: 2px 16px;
+                border: 2px outset #fff;
+                background: #e0e0e0;
+                color: #222;
+                margin: 0 2px;
+                cursor: pointer;
+            }
+
+            .mac-button:active {
+                border: 2px inset #888;
+            }
+
+            #dt-calendar th,
+            #dt-calendar td {
+                border: 1px solid #b0b0b0;
+                width: 18px;
+                height: 18px;
+                text-align: center;
+                font-size: 12px;
+                background: #fff;
+            }
+
+            #dt-calendar td {
+                cursor: pointer;
+            }
+
+            #dt-calendar td.selected {
+                background: #1084d0;
+                color: #fff;
+                border-radius: 3px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .taskbar {
+                padding: 0;
+                height: 20px;
+            }
+
+            .start-button {
+                padding: 0 2px;
+                font-size: 8px;
+            }
+
+            .start-menu {
+                bottom: 18px;
+                left: 2px;
+                font-size: 8px;
+                max-width: 120px;
+                padding: 3px;
+            }
+
+            .desktop {
+                grid-template-columns: 1fr;
+                gap: 5px;
+                padding: 5px 0 25px;
+            }
+
+            .folder {
+                width: 50px;
+            }
+
+            .folder img {
+                width: 32px;
+                height: 32px;
+            }
+
+            .folder p {
+                font-size: 6px;
+                padding: 0 1px;
+            }
+
+            .win-window {
+                min-width: 150px;
+                max-width: 98%;
+                top: 20px !important;
+                left: 2px !important;
+                transform: none !important;
+                border: 2px solid #fff;
+                box-shadow: 2px 2px 0 #808080, 4px 4px 0 #000;
+            }
+
+            .win-content {
+                max-height: 40vh;
+                font-size: 8px;
+                padding: 3px;
+            }
+
+            .win-title-bar {
+                background: linear-gradient(90deg, #000080 80%, #1084d0 100%);
+            }
+
+            .status-bar {
+                font-size: 6px;
+                padding: 1px;
+            }
+
+            input,
+            textarea {
+                font-size: 8px;
+                padding: 1px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Taskbar -->
+    <div class="taskbar">
+        <div class="start-button" onmouseover="document.getElementById('start-menu').style.display='block'"
+            onmouseout="document.getElementById('start-menu').style.display='none'">
+            Start
+            <div id="start-menu" class="start-menu" onmouseover="this.style.display='block'"
+                onmouseout="this.style.display='none'">
+                <p onclick="openWindow('about-window')">About</p><hr>
+                <p onclick="openWindow('projects-window')">Projects</p><hr>
+                <p onclick="openWindow('skills-window')">Skills</p><hr>
+                <p onclick="openWindow('contact-window')">Contact</p><hr>
+                <hr><hr>
+                <p onclick="openWindow('datetime-window')">Date/Time Properties</p><hr>
+                <p onclick="openWindow('solitaire-window')">Solitaire</p> <hr><hr><hr>
+                <p>© 2022-2025 Nejana Fernando.</p> <hr><hr><hr><hr><hr><hr><hr>
+            </div>
+        </div>
+        <div style="flex-grow: 1;"></div>
+        <span>02:54 PM</span>
+    </div>
+
+    <!-- Desktop with Folders -->
+    <div class="desktop">
+        <div class="folder" onclick="openWindow('about-window')">
+            <img src="folder.png" alt="About Folder">
+            <p>About</p>
+        </div>
+        <div class="folder" onclick="openWindow('projects-window')">
+            <img src="folder.png" alt="Projects Folder">
+            <p>Projects</p>
+        </div>
+        <div class="folder" onclick="openWindow('skills-window')">
+            <img src="folder.png" alt="Skills Folder">
+            <p>Skills</p>
+        </div>
+        <div class="folder" onclick="openWindow('contact-window')">
+            <img src="folder.png" alt="Contact Folder">
+            <p>Contact</p>
+        </div>
+    </div>
+
+    <!-- About Window -->
+    <div id="about-window" class="win-window" style="top: 80px; left: 100px;">
+        <div class="win-title-bar" data-draggable>
+            <span>About Me</span>
+            <div class="win-close-button" onclick="closeWindow('about-window')"></div>
+        </div>
+        <div class="win-content">
+            <p>
+                👋 Hello! I'm <strong>Nejana Fernando</strong>, a passionate and curious Computer Science undergraduate
+                with a strong drive for building and designing impactful digital experiences.<br><br>
+
+                🕶️ I'm on a continuous journey to master emerging technologies and turn meaningful ideas into
+                real-world solutions — from innovative startup concepts and web applications to AI-powered
+                platforms.<br><br>
+
+                🎮 My portfolio includes projects like quiz apps, fashion rating platforms,
+                book-sharing sites, patient management systems, logistics solutions, and e-commerce platforms, among.
+                others.<br><br>
+
+                🧲 I enjoy working at the intersection of technology, design, and human-centered thinking, always aiming
+                to create smart, scalable, and beautifully crafted products.<br><br>
+
+                🤖Currently, I’m focused on leveraging AI to build fast, scalable applications and deepen my expertise
+                across the full development stack.<br><br>
+
+                👨‍💻 Whether it's launching a startup or experimenting with creative interfaces, I thrive on continuous
+                learning, innovation, and creating digital experiences that people love.
+            </p>
+        </div>
+        <div class="status-bar">6 item</div>
+    </div>
+
+    <!-- Projects Window -->
+    <div id="projects-window" class="win-window" style="top: 120px; left: 150px;">
+        <div class="win-title-bar" data-draggable>
+            <span>Projects</span>
+            <div class="win-close-button" onclick="closeWindow('projects-window')"></div>
+        </div>
+        <div class="win-content">
+            <div class="project-card">
+                <h2>VibePic – Photo Rating Platform</h2>
+                <p>A competitive photo rating platform where users can upload and rate images, with features like
+                    leaderboards, category-based ranking, and social scores. Built with PHP, HTML, CSS, JavaScript.</p>
+                <p>|
+                    <a href="https://github.com/nej2004/vibepic-simple-photo-rating-platform" target="_blank"
+                        class="underline">View Project</a>
+                </p>
+            </div>
+
+            <div class="project-card">
+                <h2>LankaSpice – E-commerce Marketplace</h2>
+                <p>An online marketplace for Sri Lankan spice products with a clean, user-friendly shopping experience.
+                    Features product listings, cart functionality, and local branding. Built with PHP, HTML, CSS,
+                    JavaScript.
+                </p>
+                <p>|
+                    <a href="https://github.com/nej2004/LankaSpice-Marketplace-Ecom" target="_blank"
+                        class="underline">View Project</a>
+                </p>
+            </div>
+            <div class="project-card">
+                <h2>Patient Record System</h2>
+                <p>A full-stack healthcare application to manage patient records with CRUD operations and RESTful APIs.
+                    Built with MongoDB, Express.js, Html, Bootstrap,Jquery,Ajax and Node.js.</p>
+                <p> |
+                    <a href="https://github.com/nej2004/Patient-record-system-MERN-Stack" target="_blank"
+                        class="underline">View Project</a>
+                </p>
+            </div>
+            <div class="project-card">
+                <h2>Logistics Management System – Java Application</h2>
+                <p>A Java-based desktop application for managing shipments, delivery personnel, and notifications.
+                    Designed to streamline logistics operations. Built with Java and Swing with MySQL.</p>
+                <p>|
+                    <a href="https://github.com/nej2004/Logistics-Management-Java-Application" target="_blank"
+                        class="underline">View Project</a>
+                </p>
+            </div>
+            <div class="project-card">
+
+                <p>Explore my other projects on GitHub, including both frontend and backend applications.</p>
+                <p>|
+                    <a href="https://github.com/nej2004/" target="_blank" class="underline">Github</a>
+                </p>
+            </div>
+
+        </div>
+        <div class="status-bar">2 items</div>
+    </div>
+
+    <!-- Skills Window -->
+    <div id="skills-window" class="win-window" style="top: 160px; left: 200px;">
+        <div class="win-title-bar" data-draggable>
+            <span>Tech Skills</span>
+            <div class="win-close-button" onclick="closeWindow('skills-window')"></div>
+        </div>
+        <div class="win-content">
+            <ul class="list-disc pl-4">
+                <li>C, C++</li>
+                <li>Java</li>
+                <li>HTML, CSS, Javascript</li>
+                <li>Responsive Design</li>
+                <li>Php</li>
+                <li>MySQL</li>
+                <li>Jquery, Bootstrap, Ajax</li>
+                <li>Node.js (Express.js)</li>
+                <li>MongoDB (Basic CRUD and REST API integration)</li>
+                <li>Git & GitHub</li>
+                <li>Working with ai models, Prompt Engineering</li>
+            </ul>
+        </div>
+        <div class="status-bar">11 items</div>
+    </div>
+
+    <!-- Contact Window -->
+    <div id="contact-window" class="win-window" style="top: 200px; left: 250px;">
+        <div class="win-title-bar" data-draggable>
+            <span>Lets connect</span>
+            <div class="win-close-button" onclick="closeWindow('contact-window')"></div>
+        </div>
+        <div class="win-content">
+            <p>Get in touch!</p>
+
+            <p class="mt-1">Email: <a href="mailto:[your-email]" class="underline">nejana24@gmail.com.com</a></p>
+            <p><a href="https://www.linkedin.com/in/nejana-fernando/" target="_blank" class="underline">LinkedIn</a> |
+                <a href="https://github.com/nej2004/" target="_blank" class="underline">GitHub</a> | <a
+                    href="https://www.instagram.com/nj2471.lk/" target="_blank" class="underline">Instagram</a> |
+                <a href="https://0lyqmhrvblzvfniwwatala.on.drv.tw/nejanalinkweb/social%20media.html" target="_blank"
+                    class="underline">Old Portfolio</a>
+        </div>
+        <div class="status-bar">6 item</div>
+    </div>
+
+
+    <div id="datetime-window" class="win-window"
+        style="top: 320px; left: 120px; min-width:370px; width:390px; display:none;">
+        <div class="win-title-bar" data-draggable>
+            <span>Date/Time Properties</span>
+            <div class="win-close-button" onclick="closeWindow('datetime-window')"></div>
+        </div>
+        <div class="win-content" style="background:#ececec; padding: 10px 8px 8px 8px;">
+            <div style="display:flex; gap:12px;">
+                <!-- Date -->
+                <div style="flex:1;">
+                    <div style="font-size:13px; margin-bottom:2px; font-weight:bold;">Date &amp; Time</div>
+                    <div style="border:2px inset #fff; background:#fff; padding:8px;">
+                        <div style="font-size:12px; margin-bottom:2px;">Date</div>
+                        <select id="dt-month" style="font-size:12px; margin-right:2px;"></select>
+                        <input id="dt-year" type="number" min="1970" max="2099" style="width:60px; font-size:12px;">
+                        <table id="dt-calendar"
+                            style="width:100%; font-size:12px; margin-top:4px; border-collapse:collapse;">
+                            <thead>
+                                <tr>
+                                    <th>S</th>
+                                    <th>M</th>
+                                    <th>T</th>
+                                    <th>W</th>
+                                    <th>T</th>
+                                    <th>F</th>
+                                    <th>S</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Time -->
+                <div style="flex:1;">
+                    <div style="font-size:12px; margin-bottom:2px; font-weight:bold;">Time</div>
+                    <div style="border:2px inset #fff; background:#fff; padding:8px; text-align:center;">
+                        <canvas id="dt-analog" width="100" height="100"
+                            style="background:#e0e0e0; border:1px solid #888;"></canvas>
+                        <div style="margin-top:6px;">
+                            <input id="dt-time" type="text" style="width:100px; font-size:12px; text-align:center;"
+                                readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="font-size:12px; margin-top:8px;">
+                Current time zone: <span id="dt-tz"></span>
+            </div>
+        </div>
+        <div class="status-bar">Date/Time Properties</div>
+    </div>
+    <div id="solitaire-window" class="win-window"
+        style="top: 60px; left: 60px; min-width:600px; width:700px; display:none;">
+        <div class="win-title-bar" data-draggable>
+            <span>Solitaire</span>
+            <div class="win-close-button" onclick="closeWindow('solitaire-window')"></div>
+        </div>
+        <div class="win-content"
+            style="background:#008000; padding: 12px 8px 8px 8px; min-height:350px; position:relative;">
+            <!-- Menu Bar -->
+            <div
+                style="background:#c0c0c0; border:1px solid #fff; border-bottom:2px solid #808080; padding:2px 8px; font-size:14px; margin-bottom:8px;">
+                <span style="margin-right:16px; text-decoration:underline; cursor:pointer;">Game</span>
+                <span style="margin-right:16px; text-decoration:underline; cursor:pointer;">Help</span>
+            </div>
+            <!-- Solitaire Tableau (7 columns) -->
+            <div style="display:flex; gap:12px; justify-content:center; margin-top:16px;">
+                <div
+                    style="width:60px; min-height:180px; border:1px dashed #fff; border-radius:4px; background:rgba(255,255,255,0.05);">
+                </div>
+                <div
+                    style="width:60px; min-height:180px; border:1px dashed #fff; border-radius:4px; background:rgba(255,255,255,0.05);">
+                </div>
+                <div
+                    style="width:60px; min-height:180px; border:1px dashed #fff; border-radius:4px; background:rgba(255,255,255,0.05);">
+                </div>
+                <div
+                    style="width:60px; min-height:180px; border:1px dashed #fff; border-radius:4px; background:rgba(255,255,255,0.05);">
+                </div>
+                <div
+                    style="width:60px; min-height:180px; border:1px dashed #fff; border-radius:4px; background:rgba(255,255,255,0.05);">
+                </div>
+                <div
+                    style="width:60px; min-height:180px; border:1px dashed #fff; border-radius:4px; background:rgba(255,255,255,0.05);">
+                </div>
+                <div
+                    style="width:60px; min-height:180px; border:1px dashed #fff; border-radius:4px; background:rgba(255,255,255,0.05);">
+                </div>
+            </div>
+            <!-- Foundations and Stock/Waste -->
+            <div style="position:absolute; top:48px; left:32px; display:flex; gap:32px;">
+                <!-- Stock -->
+                <div
+                    style="width:48px; height:68px; border:2px solid #fff; border-radius:6px; background:#004000; box-shadow:2px 2px 0 #000;">
+                    <div
+                        style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:22px;">
+                        🂠</div>
+                </div>
+                <!-- Waste -->
+                <div
+                    style="width:48px; height:68px; border:2px solid #fff; border-radius:6px; background:#004000; margin-left:8px;">
+                </div>
+                <!-- Foundations (4) -->
+                <div style="display:flex; gap:16px; margin-left:60px;">
+                    <div style="width:48px; height:68px; border:2px solid #fff; border-radius:6px; background:#004000;">
+                    </div>
+                    <div style="width:48px; height:68px; border:2px solid #fff; border-radius:6px; background:#004000;">
+                    </div>
+                    <div style="width:48px; height:68px; border:2px solid #fff; border-radius:6px; background:#004000;">
+                    </div>
+                    <div style="width:48px; height:68px; border:2px solid #fff; border-radius:6px; background:#004000;">
+                    </div>
+                </div>
+            </div>
+            <!-- Status Bar -->
+            <div
+                style="position:absolute; bottom:0; left:0; width:100%; background:#d0d0d0; border-top:1px solid #000; padding:2px 8px; font-size:12px;">
+                Score: 0 &nbsp;&nbsp; Time: 00:00
+            </div>
+        </div>
+        <div class="status-bar">Solitaire</div>
+    </div>
+
+
+
+    <script>
+        // Open and close windows
+        function openWindow(windowId) {
+            const window = document.getElementById(windowId);
+            window.style.display = 'block';
+            bringToFront(window);
+            // Adjust position for mobile to ensure visibility
+            if (window.innerWidth <= 480) {
+                window.style.top = '20px';
+                window.style.left = '2px';
+                window.style.transform = 'none';
+            }
+        }
+
+        function closeWindow(windowId) {
+            document.getElementById(windowId).style.display = 'none';
+        }
+
+        // Bring window to front by adjusting z-index
+        function bringToFront(window) {
+            const windows = document.querySelectorAll('.win-window');
+            windows.forEach(w => w.style.zIndex = 100);
+            window.style.zIndex = 200;
+        }
+
+        // Make windows draggable using interact.js
+        interact('.win-window').draggable({
+            listeners: {
+                move(event) {
+                    const target = event.target;
+                    const x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx;
+                    const y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;
+                    // Restrict dragging within viewport on mobile
+                    const maxX = window.innerWidth - target.offsetWidth;
+                    const maxY = window.innerHeight - target.offsetHeight;
+                    target.style.transform = `translate(${Math.min(Math.max(0, x), maxX)}px, ${Math.min(Math.max(0, y), maxY)}px)`;
+                    target.setAttribute('data-x', x);
+                    target.setAttribute('data-y', y);
+                }
+            },
+            modifiers: [
+                interact.modifiers.restrictRect({
+                    restriction: 'parent',
+                    endOnly: true
+                })
+            ]
+        });
+
+        // Bring window to front on click
+        document.querySelectorAll('.win-window').forEach(window => {
+            window.addEventListener('mousedown', () => bringToFront(window));
+        });
+
+        // Update time dynamically
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            document.querySelector('.taskbar span').textContent = timeString + ' ' + Intl.DateTimeFormat().resolvedOptions().timeZone;
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+        // --- Date/Time Window Logic ---
+        function fillDateTimeWindow() {
+            // Fill months
+            const months = [
+                "January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"
+            ];
+            const monthSel = document.getElementById('dt-month');
+            monthSel.innerHTML = months.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+            // Set year
+            const now = new Date();
+            document.getElementById('dt-year').value = now.getFullYear();
+            monthSel.value = now.getMonth();
+            renderCalendar();
+            // Set time zone
+            document.getElementById('dt-tz').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        }
+        function renderCalendar() {
+            const year = parseInt(document.getElementById('dt-year').value, 10);
+            const month = parseInt(document.getElementById('dt-month').value, 10);
+            const tbody = document.querySelector('#dt-calendar tbody');
+            tbody.innerHTML = '';
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            let row = document.createElement('tr');
+            for (let i = 0; i < firstDay; i++) row.appendChild(document.createElement('td'));
+            for (let d = 1; d <= daysInMonth; d++) {
+                if (row.children.length === 7) { tbody.appendChild(row); row = document.createElement('tr'); }
+                const td = document.createElement('td');
+                td.textContent = d;
+                td.style.textAlign = 'center';
+                td.style.padding = '2px';
+                // Highlight today
+                const today = new Date();
+                if (d === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                    td.classList.add('selected');
+                }
+                row.appendChild(td);
+            }
+            while (row.children.length < 7) row.appendChild(document.createElement('td'));
+            tbody.appendChild(row);
+        }
+        document.getElementById('dt-month').addEventListener('change', renderCalendar);
+        document.getElementById('dt-year').addEventListener('change', renderCalendar);
+
+        // Analog clock
+        function drawAnalogClock() {
+            const canvas = document.getElementById('dt-analog');
+            const ctx = canvas.getContext('2d');
+            const now = new Date();
+            ctx.clearRect(0, 0, 100, 100);
+            // Draw clock face
+            ctx.strokeStyle = '#1084d0';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(50, 50, 45, 0, 2 * Math.PI);
+            ctx.stroke();
+            // Draw ticks
+            for (let i = 0; i < 12; i++) {
+                const angle = (i / 12) * 2 * Math.PI;
+                ctx.beginPath();
+                ctx.moveTo(50 + 38 * Math.cos(angle), 50 + 38 * Math.sin(angle));
+                ctx.lineTo(50 + 45 * Math.cos(angle), 50 + 45 * Math.sin(angle));
+                ctx.strokeStyle = '#1084d0';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+            // Hour hand
+            let hour = now.getHours() % 12 + now.getMinutes() / 60;
+            let hourAngle = (hour / 12) * 2 * Math.PI - Math.PI / 2;
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(50, 50);
+            ctx.lineTo(50 + 25 * Math.cos(hourAngle), 50 + 25 * Math.sin(hourAngle));
+            ctx.stroke();
+            // Minute hand
+            let minAngle = (now.getMinutes() / 60) * 2 * Math.PI - Math.PI / 2;
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(50, 50);
+            ctx.lineTo(50 + 35 * Math.cos(minAngle), 50 + 35 * Math.sin(minAngle));
+            ctx.stroke();
+            // Second hand
+            let secAngle = (now.getSeconds() / 60) * 2 * Math.PI - Math.PI / 2;
+            ctx.strokeStyle = '#d00';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(50, 50);
+            ctx.lineTo(50 + 40 * Math.cos(secAngle), 50 + 40 * Math.sin(secAngle));
+            ctx.stroke();
+        }
+        function updateDigitalTime() {
+            const now = new Date();
+            document.getElementById('dt-time').value = now.toLocaleTimeString();
+        }
+        setInterval(() => {
+            drawAnalogClock();
+            updateDigitalTime();
+        }, 1000);
+
+        // Show window and initialize
+        fillDateTimeWindow();
+        drawAnalogClock();
+        updateDigitalTime();
+    </script>
+</body>
+
+</html>
